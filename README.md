@@ -59,3 +59,21 @@ Diğer komutlar: `pnpm typecheck` · `pnpm lint` · `pnpm format`
 | 6 | Bulut çalıştırma worker'ı | ✅ Tamamlandı |
 | 7 | Uçtan uca entegrasyon | ✅ Tamamlandı |
 | 8 | Paketleme (Windows .exe) | ✅ Tamamlandı |
+
+## Başka makinede geliştirmeye devam etme
+
+```bash
+git clone <repo-url> && cd testflow
+corepack enable && corepack prepare pnpm@9 --activate
+pnpm install
+cp apps/backend/.env.example apps/backend/.env   # değerleri düzenleyin
+docker compose up -d postgres redis              # veya yerel Postgres+Redis
+pnpm -r build
+pnpm dev:backend                                  # ayrı terminal
+pnpm --filter @testflow/desktop exec playwright install chromium
+pnpm dev:desktop                                  # ayrı terminal
+node apps/worker/dist/main.js                     # bulut koşum için (opsiyonel)
+```
+
+Testler: `pnpm -r test` (backend testleri için Postgres'te `testflow_test`
+veritabanı ve çalışan Redis gerekir).
