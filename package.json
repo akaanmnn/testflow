@@ -1,0 +1,28 @@
+{
+  "name": "testflow",
+  "private": true,
+  "version": "0.1.0",
+  "description": "No-code, self-healing web test otomasyon platformu (MVP)",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write \"**/*.{ts,tsx,json,md}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,json,md}\"",
+    "dev:backend": "pnpm --filter @testflow/backend dev",
+    "dev:worker": "pnpm --filter @testflow/worker dev",
+    "dev:desktop": "pnpm --filter @testflow/desktop dev"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.14.0",
+    "eslint": "^9.14.0",
+    "eslint-config-prettier": "^9.1.0",
+    "globals": "^15",
+    "prettier": "^3.3.3",
+    "typescript-eslint": "^8.14.0"
+  }
+}

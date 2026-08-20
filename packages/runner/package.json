@@ -1,0 +1,22 @@
+{
+  "name": "@testflow/runner",
+  "version": "0.1.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json && esbuild src/inject/runner-inject.ts --bundle --format=iife --platform=browser --outfile=dist/runner-inject.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@testflow/locator-engine": "workspace:*",
+    "@testflow/shared-types": "workspace:*",
+    "playwright": "^1.48.2"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "esbuild": "^0.24.0",
+    "vitest": "^2.1.4"
+  }
+}

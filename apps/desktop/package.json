@@ -1,0 +1,74 @@
+{
+  "name": "@testflow/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "build:renderer": "vite build",
+    "build:main": "tsc -p tsconfig.electron.json && npm run build:inject",
+    "build": "npm run build:renderer && npm run build:main",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.electron.json --noEmit",
+    "dev": "concurrently -k \"vite\" \"wait-on tcp:5173 && npm run build:main && cross-env VITE_DEV_SERVER_URL=http://localhost:5173 electron .\"",
+    "start": "electron .",
+    "build:inject": "esbuild electron/recorder/inject/recorder-inject.ts --bundle --format=iife --platform=browser --outfile=dist-electron/recorder-inject.js",
+    "test": "vitest run",
+    "dist:win": "pnpm build && electron-builder --win --x64"
+  },
+  "dependencies": {
+    "@testflow/locator-engine": "workspace:*",
+    "@testflow/shared-types": "workspace:*",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "playwright": "^1.48.2",
+    "@testflow/runner": "workspace:*",
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.3",
+    "concurrently": "^9.1.0",
+    "cross-env": "^7.0.3",
+    "electron": "^33.2.0",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.10",
+    "wait-on": "^8.0.1",
+    "esbuild": "^0.24.0",
+    "vitest": "^2.1.4",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.testflow.desktop",
+    "productName": "TestFlow",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "TestFlow-Kurulum-${version}.exe"
+    },
+    "files": [
+      "dist/**",
+      "dist-electron/**",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "testflow-app",
+        "repo": "testflow"
+      }
+    ]
+  }
+}
