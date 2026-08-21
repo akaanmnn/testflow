@@ -9,5 +9,7 @@ out/
 coverage/
 release/
 dist-electron/
-storage/
+/storage/
+apps/backend/storage/
+apps/worker/storage/
 *.log
