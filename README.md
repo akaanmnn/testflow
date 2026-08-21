@@ -3,6 +3,42 @@
 Kod bilmeyen QA ekipleri için self-healing web test otomasyon platformu.
 Gereksinimler: `docs/gereksinim-analizi.md` · Recorder tasarımı: `docs/recorder-mekanizmasi-spec.md`
 
+# TestFlow — Test Otomasyon Platformu (MVP)
+
+Kod bilmeyen QA ekipleri için self-healing web test otomasyon platformu.
+
+Gereksinimler: `docs/gereksinim-analizi.md` · Recorder tasarımı: `docs/recorder-mekanizmasi-spec.md`
+
+## Ekran Görüntüleri
+
+### Login
+
+![Login](docs/screenshots/login.png)
+
+### Register
+
+![Register](docs/screenshots/register.png)
+
+### Dashboard
+
+![Dashboard](docs/screenshots/dashboard.png)
+
+### Scenarios
+
+![Scenarios](docs/screenshots/scenarios.png)
+
+### Scenario
+
+![Scenario](docs/screenshots/scenario.png)
+
+### Scenario Content
+
+![Scenario Content](docs/screenshots/scenarioContent.png)
+
+### Run
+
+![Run](docs/screenshots/run.png)
+
 ## Monorepo Yapısı
 
 ```
