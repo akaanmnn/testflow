@@ -35,7 +35,7 @@ import { WorkspacesModule } from './workspaces/workspaces.module';
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
         type: 'postgres',
-        url: config.get<string>('DATABASE_URL'),
+        url: config.get<string>('DATABASE_URL') ?? 'postgres://testflow:testflow@localhost:5432/testflow',
         entities: Object.values(entities),
         synchronize: true,
         dropSchema: config.get('DB_DROP_SCHEMA') === 'true',
@@ -45,7 +45,14 @@ import { WorkspacesModule } from './workspaces/workspaces.module';
       global: true,
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
-        secret: config.getOrThrow<string>('JWT_SECRET'),
+        // Geliştirme kolaylığı: .env yoksa uyarıyla varsayılan kullanılır.
+        // Üretimde JWT_SECRET zorunlu tutulmalı (docs/teknik-borc.md).
+        secret:
+          config.get<string>('JWT_SECRET') ??
+          (console.warn(
+            '[uyari] JWT_SECRET tanimli degil — gelistirme varsayilani kullaniliyor. Uretimde mutlaka ayarlayin.',
+          ),
+          'dev-secret-testflow'),
         signOptions: { expiresIn: '7d' },
       }),
     }),

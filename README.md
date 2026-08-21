@@ -63,17 +63,23 @@ Diğer komutlar: `pnpm typecheck` · `pnpm lint` · `pnpm format`
 ## Başka makinede geliştirmeye devam etme
 
 ```bash
-git clone <repo-url> && cd testflow
+git clone https://github.com/akaanmnn/testflow.git && cd testflow
 corepack enable && corepack prepare pnpm@9 --activate
-pnpm install
-cp apps/backend/.env.example apps/backend/.env   # değerleri düzenleyin
-docker compose up -d postgres redis              # veya yerel Postgres+Redis
-pnpm -r build
-pnpm dev:backend                                  # ayrı terminal
+pnpm setup                                        # install + tüm paketleri derler
+docker compose up -d postgres redis               # veya yerel Postgres+Redis
+
+# Terminal 1:
+pnpm dev:backend      # gerekli paketleri kendisi derler; .env yoksa dev varsayılanlarıyla açılır
+
+# Terminal 2 (ilk seferde tarayıcıyı indirin):
 pnpm --filter @testflow/desktop exec playwright install chromium
-pnpm dev:desktop                                  # ayrı terminal
-node apps/worker/dist/main.js                     # bulut koşum için (opsiyonel)
+pnpm dev:desktop      # gerekli paketleri kendisi derler
+
+# (opsiyonel) bulut koşumları için Terminal 3:
+pnpm dev:worker
 ```
 
-Testler: `pnpm -r test` (backend testleri için Postgres'te `testflow_test`
-veritabanı ve çalışan Redis gerekir).
+Notlar: `apps/backend/.env.example` → `.env` kopyalayıp JWT_SECRET vermeniz
+önerilir (vermezseniz geliştirme varsayılanı uyarıyla kullanılır). Testler:
+`pnpm -r test` — backend testleri için Postgres'te `testflow_test`
+veritabanı ve çalışan Redis gerekir.

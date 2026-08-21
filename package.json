@@ -13,9 +13,10 @@
     "lint": "eslint .",
     "format": "prettier --write \"**/*.{ts,tsx,json,md}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,json,md}\"",
-    "dev:backend": "pnpm --filter @testflow/backend dev",
-    "dev:worker": "pnpm --filter @testflow/worker dev",
-    "dev:desktop": "pnpm --filter @testflow/desktop dev"
+    "dev:backend": "pnpm --filter @testflow/shared-types build && pnpm --filter @testflow/backend dev",
+    "dev:worker": "pnpm --filter @testflow/shared-types --filter @testflow/locator-engine --filter @testflow/runner build && pnpm --filter @testflow/worker dev",
+    "dev:desktop": "pnpm --filter @testflow/shared-types --filter @testflow/locator-engine --filter @testflow/runner build && pnpm --filter @testflow/desktop dev",
+    "setup": "pnpm install && pnpm -r build"
   },
   "devDependencies": {
     "@eslint/js": "^9.14.0",
