@@ -18,7 +18,7 @@ function redisConnection() {
 
 async function main() {
   const pool = new Pool({
-    connectionString: process.env.DATABASE_URL ?? 'postgres://testflow:testflow@localhost:5432/testflow',
+    connectionString: process.env.DATABASE_URL ?? 'postgres://testflow:testflow@127.0.0.1:5432/testflow',
   });
   const storage = createStorage();
   const concurrency = Number(process.env.WORKER_CONCURRENCY ?? 2);

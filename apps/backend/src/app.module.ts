@@ -35,7 +35,7 @@ import { WorkspacesModule } from './workspaces/workspaces.module';
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
         type: 'postgres',
-        url: config.get<string>('DATABASE_URL') ?? 'postgres://testflow:testflow@localhost:5432/testflow',
+        url: config.get<string>('DATABASE_URL') ?? 'postgres://testflow:testflow@127.0.0.1:5432/testflow',
         entities: Object.values(entities),
         synchronize: true,
         dropSchema: config.get('DB_DROP_SCHEMA') === 'true',
