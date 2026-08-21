@@ -65,7 +65,7 @@ Diğer komutlar: `pnpm typecheck` · `pnpm lint` · `pnpm format`
 ```bash
 git clone https://github.com/akaanmnn/testflow.git && cd testflow
 corepack enable && corepack prepare pnpm@9 --activate
-pnpm setup                                        # install + tüm paketleri derler
+pnpm kurulum                                      # install + tüm paketleri derler
 docker compose up -d postgres redis               # veya yerel Postgres+Redis
 
 # Terminal 1:
