@@ -2,13 +2,17 @@ import { ValidationPipe } from '@nestjs/common';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { AppModule } from '../src/app.module';
-import { InviteMailParams, Mailer } from '../src/mail/mailer';
+import { InviteMailParams, Mailer, PasswordResetMailParams } from '../src/mail/mailer';
 
 /** Testte gönderilen davet maillerini yakalar — token buradan okunur. */
 export class CapturingMailer extends Mailer {
   sent: InviteMailParams[] = [];
+  resets: PasswordResetMailParams[] = [];
   async sendInvite(params: InviteMailParams): Promise<void> {
     this.sent.push(params);
+  }
+  async sendPasswordReset(params: PasswordResetMailParams): Promise<void> {
+    this.resets.push(params);
   }
 }
 

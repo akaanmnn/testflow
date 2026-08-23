@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { InviteMailParams, Mailer } from './mailer';
+import { InviteMailParams, Mailer, PasswordResetMailParams } from './mailer';
 
 /**
  * SendGrid taşıyıcısı (üretim).
@@ -45,6 +45,30 @@ export class SendGridMailer extends Mailer {
     });
     if (!res.ok) {
       throw new Error(`SendGrid gönderimi başarısız: ${res.status} ${await res.text()}`);
+    }
+  }
+
+  async sendPasswordReset(p: PasswordResetMailParams): Promise<void> {
+    const apiKey = this.config.get<string>('SENDGRID_API_KEY');
+    const from = this.config.get<string>('MAIL_FROM') ?? 'noreply@testflow.example';
+    if (!apiKey) throw new Error('SENDGRID_API_KEY tanimli degil.');
+    const res = await fetch('https://api.sendgrid.com/v3/mail/send', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        personalizations: [{ to: [{ email: p.to }] }],
+        from: { email: from, name: 'TestFlow' },
+        subject: 'TestFlow - Sifre sifirlama kodunuz',
+        content: [
+          {
+            type: 'text/plain',
+            value: `Sifre sifirlama kodunuz: ${p.code}\n\nKod 15 dakika gecerlidir. Bu istegi siz yapmadiysaniz yok sayin.\n`,
+          },
+        ],
+      }),
+    });
+    if (!res.ok) {
+      throw new Error(`SendGrid gonderimi basarisiz: ${res.status} ${await res.text()}`);
     }
   }
 }

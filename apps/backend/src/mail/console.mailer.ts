@@ -9,4 +9,8 @@ export class ConsoleMailer extends Mailer {
   async sendInvite({ to, workspaceName, inviteUrl }: InviteMailParams): Promise<void> {
     this.logger.log(`[console] Davet e-postası → ${to} | workspace: ${workspaceName} | ${inviteUrl}`);
   }
+
+  async sendPasswordReset(p: { to: string; code: string }): Promise<void> {
+    console.log(`[mail:console] Şifre sıfırlama → ${p.to} | kod: ${p.code}`);
+  }
 }

@@ -1,6 +1,7 @@
 /** Electron ana süreç — dashboard penceresi + recorder ve dosya seçici IPC. */
 import { app, BrowserWindow, dialog, ipcMain } from 'electron';
 import { autoUpdater } from 'electron-updater';
+import { readConfig, writeConfig } from './app-config';
 import * as path from 'path';
 import * as fs from 'fs';
 import { runLocal } from './local-run';
@@ -45,6 +46,12 @@ function registerIpc(): void {
     });
     return { ok: true };
   });
+
+  /** Madde 1: çalışma zamanı yapılandırması (sunucu adresi vs.) */
+  ipcMain.handle('config:get', () => readConfig());
+  ipcMain.handle('config:set', (_e, patch: { apiUrl?: string; updateUrl?: string }) =>
+    writeConfig(patch),
+  );
 
   /** Faz 5: yerel hızlı koşum — ilerleme gerçek zamanlı renderer'a akar. */
   ipcMain.handle(
@@ -94,9 +101,14 @@ app.whenReady().then(() => {
   // Otomatik güncelleme (Faz 8): yalnızca paketli sürümde, arka planda ve
   // sessizce. Yayın kanalı package.json build.publish → GitHub Releases.
   if (app.isPackaged) {
-    autoUpdater.checkForUpdatesAndNotify().catch(() => {
-      /* çevrimdışı/erişilemez — kullanıcıyı rahatsız etme */
-    });
+    const { updateUrl } = readConfig();
+    if (updateUrl) {
+      // Madde 6: şirket içi generic güncelleme adresi (config.json'dan)
+      autoUpdater.setFeedURL({ provider: 'generic', url: updateUrl });
+      autoUpdater.checkForUpdatesAndNotify().catch(() => {
+        /* güncelleme sunucusuna erişilemedi — kullanıcıyı rahatsız etme */
+      });
+    }
   }
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

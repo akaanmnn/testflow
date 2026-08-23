@@ -6,7 +6,14 @@ export interface RunProgress {
   status: 'running' | 'passed' | 'failed' | 'skipped';
 }
 
+export interface AppConfig {
+  apiUrl: string | null;
+  updateUrl: string | null;
+}
+
 export interface TestflowBridge {
+  getConfig(): Promise<AppConfig>;
+  setConfig(patch: Partial<AppConfig>): Promise<AppConfig>;
   startRecording(args: { name: string; startUrl: string }): Promise<{ ok: boolean }>;
   onRecordingFinished(cb: (draft: RecordingDraft) => void): () => void;
   pickFile(): Promise<{ path: string; name: string } | null>;
