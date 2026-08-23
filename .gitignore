@@ -13,3 +13,4 @@ dist-electron/
 apps/backend/storage/
 apps/worker/storage/
 *.log
+apps/desktop/browsers/

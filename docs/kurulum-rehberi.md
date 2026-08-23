@@ -6,9 +6,8 @@
    ekranı** karşılar. Hesabınız yoksa "Hesap oluştur"u kullanın; ekibinizden davet
    aldıysanız davetin geldiği e-posta adresiyle kayıt olun — ekibinize
    otomatik katılırsınız.
-3. İlk senaryo kaydınızda uygulama, kayıt tarayıcısını (Chromium) bir defaya
-   mahsus indirir (~150MB). İnternet bağlantısı gerektirir; kurulum paketine
-   gömülmesi yol haritasındadır (bkz. docs/teknik-borc.md).
+3. Kayıt tarayıcısı (Chromium) kurulum paketine gömülüdür — ek indirme veya
+   kurulum gerekmez, çevrimdışı ortamda da çalışır.
 
 ## "Bilinmeyen yayımcı" uyarısı hakkında
 TestFlow MVP sürümü **kod imzalama sertifikası içermez** (bilinçli kapsam

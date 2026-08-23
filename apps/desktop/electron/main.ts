@@ -2,6 +2,12 @@
 import { app, BrowserWindow, dialog, ipcMain } from 'electron';
 import { autoUpdater } from 'electron-updater';
 import { readConfig, writeConfig } from './app-config';
+
+// Paketli sürümde Chromium kurulum paketine gömülüdür (resources/browsers).
+// Analist makinesinde ayrıca tarayıcı indirme/kurma GEREKMEZ.
+if (app.isPackaged) {
+  process.env.PLAYWRIGHT_BROWSERS_PATH = path.join(process.resourcesPath, 'browsers');
+}
 import * as path from 'path';
 import * as fs from 'fs';
 import { runLocal } from './local-run';

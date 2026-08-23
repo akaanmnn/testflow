@@ -88,6 +88,8 @@ corepack enable; corepack prepare pnpm@9 --activate
 pnpm install
 pnpm --filter @testflow/desktop dist:win
 # Çıktı: apps/desktop/release/TestFlow-Kurulum-<surum>.exe (+ latest.yml)
+# Not: dist:win, Chromium'u otomatik indirip pakete gömer (~170MB) —
+# analist makinesinde ek kurulum/indirme gerekmez.
 ```
 
 Exe **jeneriktir** — içine hiçbir sunucu adresi gömülmez.
