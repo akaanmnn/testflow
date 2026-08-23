@@ -25,30 +25,26 @@ Dosyayı yalnızca ekibinizin paylaştığı resmi bağlantıdan indirdiyseniz b
 adımlar güvenlidir. İmzalı sürüm yayınlandığında bu uyarı kalkacaktır.
 
 ## Otomatik güncellemeler
-TestFlow açılışta arka planda yeni sürüm kontrolü yapar; güncelleme indiğinde
-sistem bildirimi görürsünüz ve uygulama bir sonraki kapatılışta güncellenir.
-Elle bir şey yapmanız gerekmez.
+TestFlow açılışta, IT ekibinizin belirlediği şirket içi güncelleme adresini
+arka planda kontrol eder; yeni sürüm indiğinde sistem bildirimi görürsünüz ve
+uygulama bir sonraki açılışta güncellenir. Elle bir şey yapmanız gerekmez.
+(Güncelleme adresi kurulumda gelen yapılandırmadan okunur; adres tanımlı
+değilse uygulama güncelleme denemez — bu bir hata değildir.)
 
-### Güncelleme dağıtım kanalı: neden GitHub Releases?
-MVP için **GitHub Releases** öneriyor ve varsayılan olarak yapılandırıyoruz:
+## İlk açılışta "Sunucu adresi" ekranı görürseniz
+IT ekibiniz yapılandırma dosyasını dağıtmadıysa uygulama ilk açılışta bir kez
+sunucu adresini sorar. Yöneticinizin ilettiği adresi (örn.
+https://testflow.sirket.local) yazıp "Bağlan ve Kaydet" deyin — bağlantı
+sınanır ve bir daha sorulmaz.
 
-- electron-updater'ın birinci sınıf desteklediği sağlayıcıdır: `latest.yml` +
-  kurulum dosyasını `electron-builder --publish` tek komutla üretir/yükler;
-  ayrıca bir sunucu, bucket politikası veya CDN yapılandırması gerekmez.
-- Ücretsizdir ve sürüm geçmişi/artefakt saklama otomatiktir.
-- Alternatif olan **S3/CloudFront**, özel alan adı ve indirme metriği gibi
-  ihtiyaçlar doğduğunda mantıklıdır; ancak bucket erişim politikası, `latest.yml`
-  yönetimi ve maliyet takibi ekler. Kapalı kaynak dağıtımda GitHub'ın private
-  repo release'leri işletme hesabıyla yine kullanılabilir.
+## Ekibe katılım
+Davet e-postası aldıysanız: uygulamayı kurun ve "Hesap oluştur" adımını
+DAVETİN GELDİĞİ e-posta adresiyle tamamlayın — ekibinize otomatik
+katılırsınız. Ayrıca bir bağlantı/kod girmeniz gerekmez.
 
-Geçiş gerekirse `apps/desktop/package.json > build.publish` alanında provider
-değiştirmek yeterlidir; uygulama kodu değişmez.
+## Şifrenizi unutursanız
+Giriş ekranındaki "Şifremi unuttum" bağlantısı ile e-postanıza 6 haneli bir
+kod gelir (15 dk geçerli); kod + yeni şifrenizle hesabınıza yeniden erişirsiniz.
 
-## Sürüm çıkarma (geliştirici notu)
-```bash
-# Windows makinede veya Windows runner'lı CI'da:
-pnpm --filter @testflow/desktop dist:win        # release/ altına .exe üretir
-# GitHub Releases'e yayınlamak için: GH_TOKEN=... electron-builder --win --publish always
-```
-Not: NSIS hedefi Linux/macOS üzerinde ancak Wine ile üretilebilir; önerilen yol
-Windows CI runner'dır.
+---
+*Sürüm çıkarma ve sunucu kurulumu (IT/geliştirici): docs/it-kurulum.md*

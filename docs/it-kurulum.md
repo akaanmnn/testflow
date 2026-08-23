@@ -16,6 +16,15 @@ kurulum bilgisine ihtiyacı yoktur: yalnızca `.exe`'yi kurar ve kullanırlar.
 | Ağ | Şirket ağından 443 (ve yönlendirme için 80) erişilebilir; sabit IP veya DNS adı (örn. `testflow.sirket.local`) |
 | Yazılım | Docker + Docker Compose (`curl -fsSL https://get.docker.com | sh`) |
 
+### 1.1 Kuruluma başlamadan toplanacak bilgiler (kontrol listesi)
+
+- [ ] Sunucu IP/DNS adı (örn. testflow.sirket.local) ve SSH erişimi
+- [ ] Bu ad için şirket CA'sından TLS sertifikası (fullchain + key)
+- [ ] SMTP: sunucu adresi, port (25/587/465), STARTTLS/SSL, kimlik gerekli mi
+      (kullanıcı/şifre), gönderen adres (örn. testflow@sirket.com)
+- [ ] Git erişimi: repo private ise sunucudan clone için deploy token/erişim
+- [ ] İmzasız exe politikası: AppLocker/SmartScreen istisnası gerekiyor mu
+
 ## 2. Kurulum (adım adım)
 
 ```bash
