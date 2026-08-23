@@ -1,7 +1,8 @@
 import request from 'supertest';
 import { createTestApp, TestContext } from './utils';
 
-describe('Davet akışı', () => {
+/** Madde 3 — davet linki YOK: davet edilen e-postayla kayıt olan otomatik katılır. */
+describe('Davet akışı (e-posta eşleşmeli)', () => {
   let ctx: TestContext;
   let adminToken: string;
 
@@ -16,7 +17,7 @@ describe('Davet akışı', () => {
 
   const http = () => request(ctx.app.getHttpServer());
 
-  it('admin davet gönderir; e-posta yakalanır ve token yanıt gövdesinde SIZMAZ', async () => {
+  it('admin davet gönderir; mail kuruluma + aynı e-postayla kayda yönlendirir, token SIZMAZ', async () => {
     const res = await http()
       .post('/invites')
       .set('Authorization', `Bearer ${adminToken}`)
@@ -26,56 +27,79 @@ describe('Davet akışı', () => {
     expect(res.body).toEqual({ ok: true, email: 'mehmet@acme.com' });
     expect(ctx.mailer.sent).toHaveLength(1);
     expect(ctx.mailer.sent[0].to).toBe('mehmet@acme.com');
-    expect(ctx.mailer.sent[0].inviteUrl).toContain('/invite/');
   });
 
-  it('davet bilgisi public endpoint ile okunur (kayıt formu ön-doldurma)', async () => {
-    const token = ctx.mailer.sent[0].inviteUrl.split('/invite/')[1];
-    const res = await http().get(`/invites/${token}`).expect(200);
-    expect(res.body).toEqual({ email: 'mehmet@acme.com', workspaceName: 'Acme QA' });
-  });
-
-  it('davetli kayıt olur → aynı workspace’e member olarak eklenir ve ekip listesinde görünür', async () => {
-    const token = ctx.mailer.sent[0].inviteUrl.split('/invite/')[1];
+  it('davetli AYNI e-postayla normal kayıt olur → otomatik member olarak katılır', async () => {
     const reg = await http()
       .post('/auth/register')
-      .send({ email: 'mehmet@acme.com', password: 'gizli123!', inviteToken: token, name: 'Mehmet' })
+      .send({ email: 'mehmet@acme.com', password: 'gizli123!', name: 'Mehmet' })
       .expect(201);
-
     expect(reg.body.user.role).toBe('member');
 
     const members = await http()
       .get('/workspace/members')
       .set('Authorization', `Bearer ${adminToken}`)
       .expect(200);
-    const emails = members.body.map((m: { email: string }) => m.email).sort();
-    expect(emails).toEqual(['admin@acme.com', 'mehmet@acme.com']);
+    expect(members.body.map((m: { email: string }) => m.email).sort()).toEqual([
+      'admin@acme.com',
+      'mehmet@acme.com',
+    ]);
   });
 
-  it('zaten başka workspace üyesi olan e-posta daveti kabul edemez (anlamlı 409)', async () => {
-    // Başka bir workspace'in sahibi:
-    await http()
+  it('davetsiz e-posta kayıt olursa kendi çalışma alanını kurar (admin)', async () => {
+    const reg = await http()
       .post('/auth/register')
-      .send({ email: 'dis@firma.com', password: 'gizli123!' })
+      .send({ email: 'bagimsiz@baska.com', password: 'gizli123!' })
       .expect(201);
+    expect(reg.body.user.role).toBe('admin');
+    expect(reg.body.user.workspaceId).not.toBe(
+      (await http().get('/workspace').set('Authorization', `Bearer ${adminToken}`)).body.id,
+    );
+  });
 
-    // Acme admin'i onu davet ediyor:
+  it('birden çok davet varsa EN YENİSİ kazanır', async () => {
+    // İkinci bir workspace + admin
+    const other = await http()
+      .post('/auth/register')
+      .send({ email: 'admin2@beta.com', password: 'gizli123!', workspaceName: 'Beta QA' });
+    const otherToken = other.body.accessToken;
+
     await http()
       .post('/invites')
       .set('Authorization', `Bearer ${adminToken}`)
-      .send({ email: 'dis@firma.com' })
+      .send({ email: 'cifte@davet.com' })
       .expect(201);
-    const inviteUrl = ctx.mailer.sent[ctx.mailer.sent.length - 1].inviteUrl;
-    const token = inviteUrl.split('/invite/')[1];
+    await new Promise((r) => setTimeout(r, 20)); // createdAt sıralaması netleşsin
+    await http()
+      .post('/invites')
+      .set('Authorization', `Bearer ${otherToken}`)
+      .send({ email: 'cifte@davet.com' })
+      .expect(201);
 
-    const res = await http()
+    const reg = await http()
       .post('/auth/register')
-      .send({ email: 'dis@firma.com', password: 'gizli123!', inviteToken: token })
-      .expect(409);
-    expect(res.body.message).toContain('başka bir çalışma alanına');
+      .send({ email: 'cifte@davet.com', password: 'gizli123!' })
+      .expect(201);
+    expect(reg.body.user.workspaceId).toBe(other.body.user.workspaceId); // en yeni: Beta
   });
 
-  it('member rolü davet gönderemez (403), geçersiz token 404', async () => {
+  it('zaten kayıtlı e-postaya davet 409 döner (aynı ekip / başka ekip ayrımıyla)', async () => {
+    const same = await http()
+      .post('/invites')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ email: 'mehmet@acme.com' })
+      .expect(409);
+    expect(same.body.message).toContain('zaten ekibinizde');
+
+    const cross = await http()
+      .post('/invites')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ email: 'admin2@beta.com' })
+      .expect(409);
+    expect(cross.body.message).toContain('başka bir çalışma alanına kayıtlı');
+  });
+
+  it('member davet gönderemez (sadece admin)', async () => {
     const login = await http()
       .post('/auth/login')
       .send({ email: 'mehmet@acme.com', password: 'gizli123!' });
@@ -84,7 +108,5 @@ describe('Davet akışı', () => {
       .set('Authorization', `Bearer ${login.body.accessToken}`)
       .send({ email: 'yeni@acme.com' })
       .expect(403);
-
-    await http().get('/invites/olmayan-token').expect(404);
   });
 });

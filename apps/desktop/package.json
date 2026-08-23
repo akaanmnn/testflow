@@ -12,7 +12,7 @@
     "start": "electron .",
     "build:inject": "esbuild electron/recorder/inject/recorder-inject.ts --bundle --format=iife --platform=browser --outfile=dist-electron/recorder-inject.js",
     "test": "vitest run",
-    "dist:win": "pnpm build && electron-builder --win --x64"
+    "dist:win": "pnpm build && node scripts/fetch-browsers.mjs && electron-builder --win --x64"
   },
   "dependencies": {
     "@testflow/locator-engine": "workspace:*",
@@ -68,6 +68,12 @@
         "provider": "github",
         "owner": "akaanmnn",
         "repo": "testflow"
+      }
+    ],
+    "extraResources": [
+      {
+        "from": "browsers",
+        "to": "browsers"
       }
     ]
   }

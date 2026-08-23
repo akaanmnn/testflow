@@ -26,7 +26,8 @@
 ## Paketleme / işletme
 - **Kod imzalama yok** (Bölüm 9 kararı) — SmartScreen uyarısı; rehber:
   docs/kurulum-rehberi.md.
-- **Playwright Chromium'u kurulum paketine gömülü değil**: ilk kayıtta indirme
-  gerekir (kurulum rehberinde anlatıldı); installer'a gömme v2.
+- ~~Chromium pakete gömülü değil~~ → ÇÖZÜLDÜ (kurumsal paket): dist:win
+  Chromium'u indirip extraResources ile pakete gömer; analist tarafında
+  indirme yok.
 - **Rate limiting / audit log yok**.
 - **Ölçeklenen liste uçlarında sayfalama yok** (runs 200 kayıtla sınırlı).

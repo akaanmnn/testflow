@@ -45,14 +45,20 @@ import { WorkspacesModule } from './workspaces/workspaces.module';
       global: true,
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
-        // Geliştirme kolaylığı: .env yoksa uyarıyla varsayılan kullanılır.
-        // Üretimde JWT_SECRET zorunlu tutulmalı (docs/teknik-borc.md).
-        secret:
-          config.get<string>('JWT_SECRET') ??
-          (console.warn(
+        // Üretimde zorunlu; geliştirmede uyarıyla varsayılan (Madde 4).
+        secret: (() => {
+          const secret = config.get<string>('JWT_SECRET');
+          if (secret) return secret;
+          if (process.env.NODE_ENV === 'production') {
+            throw new Error(
+              'JWT_SECRET tanımlı değil. Üretimde güçlü ve gizli bir JWT_SECRET zorunludur (docker-compose/.env).',
+            );
+          }
+          console.warn(
             '[uyari] JWT_SECRET tanimli degil — gelistirme varsayilani kullaniliyor. Uretimde mutlaka ayarlayin.',
-          ),
-          'dev-secret-testflow'),
+          );
+          return 'dev-secret-testflow';
+        })(),
         signOptions: { expiresIn: '7d' },
       }),
     }),

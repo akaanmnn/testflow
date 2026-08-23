@@ -1,4 +1,4 @@
-import { Body, Controller, Get, NotFoundException, Param, Post, UseGuards } from '@nestjs/common';
+import { Body, ConflictException, Controller, Post, UseGuards } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { JwtPayload } from '@testflow/shared-types';
 import { IsEmail } from 'class-validator';
@@ -8,6 +8,7 @@ import { AdminGuard } from '../common/admin.guard';
 import { CurrentUser } from '../common/current-user.decorator';
 import { JwtAuthGuard } from '../common/jwt-auth.guard';
 import { InviteEntity } from '../entities/invite.entity';
+import { UserEntity } from '../entities/user.entity';
 import { WorkspaceEntity } from '../entities/workspace.entity';
 import { Mailer } from '../mail/mailer';
 import { ConfigService } from '@nestjs/config';
@@ -22,6 +23,7 @@ export class InvitesController {
   constructor(
     @InjectRepository(InviteEntity) private readonly invites: Repository<InviteEntity>,
     @InjectRepository(WorkspaceEntity) private readonly workspaces: Repository<WorkspaceEntity>,
+    @InjectRepository(UserEntity) private readonly users: Repository<UserEntity>,
     private readonly mailer: Mailer,
     private readonly config: ConfigService,
   ) {}
@@ -31,6 +33,18 @@ export class InvitesController {
   @Post()
   async create(@CurrentUser() user: JwtPayload, @Body() dto: CreateInviteDto) {
     const email = dto.email.toLowerCase().trim();
+
+    // Madde 3: davet edilen e-posta zaten kayıtlıysa anında anlaşılır hata
+    // (MVP kuralı: bir hesap tek çalışma alanına ait olabilir).
+    const registered = await this.users.findOne({ where: { email } });
+    if (registered) {
+      throw new ConflictException(
+        registered.workspaceId === user.workspaceId
+          ? 'Bu kişi zaten ekibinizde.'
+          : 'Bu e-posta başka bir çalışma alanına kayıtlı. MVP sürümünde bir hesap yalnızca tek çalışma alanına ait olabilir.',
+      );
+    }
+
     const invite = await this.invites.save(
       this.invites.create({
         email,
@@ -51,12 +65,4 @@ export class InvitesController {
     return { ok: true, email };
   }
 
-  /** Davet linkine tıklayan kişinin kayıt formunu doldurması için (public). */
-  @Get(':token')
-  async info(@Param('token') token: string) {
-    const invite = await this.invites.findOne({ where: { token } });
-    if (!invite) throw new NotFoundException('Davet bağlantısı geçersiz.');
-    const workspace = await this.workspaces.findOneByOrFail({ id: invite.workspaceId });
-    return { email: invite.email, workspaceName: workspace.name };
-  }
 }

@@ -137,6 +137,7 @@ export function ScenarioEditScreen({
   const [error, setError] = useState('');
   const [binding, setBinding] = useState<number | null>(null); // adım index
   const [launching, setLaunching] = useState(false);
+  const [editingValue, setEditingValue] = useState<number | null>(null); // adım index
 
   useEffect(() => {
     void (async () => {
@@ -261,6 +262,10 @@ export function ScenarioEditScreen({
                   <div className="step-desc">{stepDescription(s, dsName(s.dataBinding?.testDataSetId))}</div>
                 </div>
                 <div className="step-tools">
+                  {(s.action === 'type' || s.action === 'select' || s.action === 'navigate') &&
+                    !s.dataBinding && (
+                      <button className="icon-btn" title="Değeri düzenle" onClick={() => setEditingValue(i)}>✎</button>
+                    )}
                   {(s.action === 'type' || s.action === 'upload') && (
                     <button className="icon-btn" title="Test verisine bağla" onClick={() => setBinding(i)}>⛓</button>
                   )}
@@ -287,6 +292,16 @@ export function ScenarioEditScreen({
           onFinished={(runId) => {
             setLaunching(false);
             onRunFinished(runId);
+          }}
+        />
+      )}
+      {editingValue !== null && steps[editingValue] && (
+        <EditValueModal
+          step={steps[editingValue]}
+          onClose={() => setEditingValue(null)}
+          onSave={(value) => {
+            mark(steps.map((st, k) => (k === editingValue ? { ...st, value } : st)));
+            setEditingValue(null);
           }}
         />
       )}
@@ -354,6 +369,48 @@ function BindDataModal({
           </div>
         </>
       )}
+    </Modal>
+  );
+}
+
+/** Madde 7 — kayıttaki sabit değeri veriye bağlamadan hızlıca değiştirme. */
+function EditValueModal({
+  step,
+  onSave,
+  onClose,
+}: {
+  step: Step;
+  onSave: (value: string) => void;
+  onClose: () => void;
+}) {
+  const [value, setValue] = useState(step.value ?? '');
+  const label =
+    step.action === 'navigate'
+      ? 'Gidilecek adres'
+      : step.action === 'select'
+        ? 'Seçilecek değer'
+        : 'Yazılacak metin';
+  return (
+    <Modal title="Adım değerini düzenle" onClose={onClose}>
+      <p className="hint">
+        Bu adım her koşumda aşağıdaki sabit değeri kullanır. Aynı senaryoyu farklı
+        verilerle koşmak isterseniz ⛓ ile bir test verisine bağlamak daha esnektir.
+      </p>
+      <Field label={label}>
+        <input
+          className="input"
+          type={step.sensitive ? 'password' : step.action === 'navigate' ? 'url' : 'text'}
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          autoFocus
+        />
+      </Field>
+      <div className="row" style={{ marginTop: 16 }}>
+        <Button onClick={() => onSave(value)} disabled={step.action === 'navigate' && !value.trim()}>
+          Uygula
+        </Button>
+        <Button kind="ghost" onClick={onClose}>Vazgeç</Button>
+      </div>
     </Modal>
   );
 }

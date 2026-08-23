@@ -1,6 +1,9 @@
 /** Uygulama iskeleti: oturum kapısı + kenar çubuğu navigasyonu + ekranlar. */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { initApiBase } from './api';
 import { AuthProvider, AuthScreen, useAuth } from './auth';
+import { bridge } from './bridge';
+import { ServerSetupScreen } from './server-setup';
 import { EnvironmentsScreen } from './screens/environments';
 import { RecorderFlow } from './screens/recorder';
 import { RunDetailScreen, RunsScreen } from './screens/runs';
@@ -27,6 +30,23 @@ const NAV: { route: Route['name']; label: string }[] = [
 ];
 
 export function App() {
+  // Madde 1: sunucu adresi çalışma zamanında çözülür
+  const [boot, setBoot] = useState<'loading' | 'setup' | 'ready'>('loading');
+
+  useEffect(() => {
+    void (async () => {
+      let configUrl: string | null = null;
+      try {
+        configUrl = (await bridge().getConfig()).apiUrl;
+      } catch {
+        /* köprü yoksa (salt tarayıcı geliştirme) build-time/dev varsayılanına düş */
+      }
+      setBoot(initApiBase(configUrl) ? 'ready' : 'setup');
+    })();
+  }, []);
+
+  if (boot === 'loading') return null;
+  if (boot === 'setup') return <ServerSetupScreen onDone={() => setBoot('ready')} />;
   return (
     <AuthProvider>
       <Gate />

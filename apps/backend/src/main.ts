@@ -17,8 +17,11 @@ async function bootstrap() {
     }),
   );
 
+  // CORS: geliştirmede Vite (5173); üretimde CORS_ORIGIN env'i ile yönetilir (Madde 4).
+  // Electron'un kendisi (file://) CORS'a takılmaz; bu ayar tarayıcı tabanlı erişim içindir.
+  const corsOrigin = process.env.CORS_ORIGIN;
   app.enableCors({
-    origin: 'http://localhost:5173',
+    origin: corsOrigin ? corsOrigin.split(',').map((o) => o.trim()) : true,
   });
 
   const port = process.env.PORT ? Number(process.env.PORT) : 3000;

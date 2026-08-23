@@ -49,29 +49,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return <Ctx.Provider value={{ me, loading, refresh, logout }}>{children}</Ctx.Provider>;
 }
 
-/** Davet bağlantısından token ayıkla — kullanıcı linki olduğu gibi yapıştırabilir. */
-function parseInviteToken(raw: string): string {
-  const t = raw.trim();
-  const m = t.match(/\/invite\/([A-Za-z0-9_-]+)/);
-  return m ? m[1] : t;
-}
-
 export function AuthScreen() {
   const { refresh } = useAuth();
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [mode, setMode] = useState<'login' | 'register' | 'forgot'>('login');
+  const [resetStage, setResetStage] = useState<'email' | 'code'>('email');
+  const [code, setCode] = useState('');
+  const [notice, setNotice] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [workspaceName, setWorkspaceName] = useState('');
-  const [invite, setInvite] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
   const submit = async () => {
     setError('');
+    setNotice('');
     setBusy(true);
     try {
-      const inviteToken = parseInviteToken(invite);
+      if (mode === 'forgot') {
+        if (resetStage === 'email') {
+          await api.post('/auth/forgot-password', { email });
+          setResetStage('code');
+          setNotice('Bir sıfırlama kodu e-postanıza gönderildi (15 dk geçerli).');
+        } else {
+          await api.post('/auth/reset-password', { email, code: code.trim(), newPassword: password });
+          setMode('login');
+          setResetStage('email');
+          setCode('');
+          setPassword('');
+          setNotice('Şifreniz güncellendi. Yeni şifrenizle giriş yapabilirsiniz.');
+        }
+        setBusy(false);
+        return;
+      }
       const body =
         mode === 'login'
           ? await api.post<{ accessToken: string }>('/auth/login', { email, password })
@@ -79,9 +90,7 @@ export function AuthScreen() {
               email,
               password,
               name: name || undefined,
-              ...(inviteToken
-                ? { inviteToken }
-                : { workspaceName: workspaceName || undefined }),
+              workspaceName: workspaceName || undefined,
             });
       setToken(body.accessToken);
       await refresh();
@@ -99,14 +108,16 @@ export function AuthScreen() {
           Test<span>Flow</span>
         </div>
         <p className="sub">Testlerinizi tıklayarak kaydedin — kod yazmadan.</p>
-        <div className="tabs">
-          <button className={mode === 'login' ? 'on' : ''} onClick={() => setMode('login')}>
-            Giriş yap
-          </button>
-          <button className={mode === 'register' ? 'on' : ''} onClick={() => setMode('register')}>
-            Hesap oluştur
-          </button>
-        </div>
+        {mode !== 'forgot' && (
+          <div className="tabs">
+            <button className={mode === 'login' ? 'on' : ''} onClick={() => setMode('login')}>
+              Giriş yap
+            </button>
+            <button className={mode === 'register' ? 'on' : ''} onClick={() => setMode('register')}>
+              Hesap oluştur
+            </button>
+          </div>
+        )}
 
         <form
           onSubmit={(e) => {
@@ -117,29 +128,50 @@ export function AuthScreen() {
           <Field label="E-posta">
             <input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
           </Field>
-          <Field label="Şifre" hint={mode === 'register' ? 'En az 8 karakter.' : undefined}>
-            <input className="input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
-          </Field>
+          {mode === 'forgot' && resetStage === 'code' && (
+            <Field label="E-postanıza gelen 6 haneli kod">
+              <input className="input" inputMode="numeric" maxLength={6} value={code} onChange={(e) => setCode(e.target.value)} />
+            </Field>
+          )}
+          {(mode !== 'forgot' || resetStage === 'code') && (
+            <Field
+              label={mode === 'forgot' ? 'Yeni şifre' : 'Şifre'}
+              hint={mode !== 'login' ? 'En az 8 karakter.' : undefined}
+            >
+              <input className="input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+            </Field>
+          )}
           {mode === 'register' && (
             <>
               <Field label="Adınız (isteğe bağlı)">
                 <input className="input" type="text" value={name} onChange={(e) => setName(e.target.value)} />
               </Field>
-              <Field label="Davet bağlantınız var mı? (isteğe bağlı)" hint="E-postanıza gelen bağlantıyı buraya yapıştırın; ekibinize otomatik katılırsınız.">
-                <input className="input" type="text" value={invite} onChange={(e) => setInvite(e.target.value)} placeholder="https://.../invite/..." />
+              <Field
+                label="Ekip adı (isteğe bağlı)"
+                hint="Ekibinizden davet aldıysanız boş bırakın — davet edilen e-postanızla kayıt olduğunuzda otomatik katılırsınız. Boş bırakır ve davetiniz yoksa kendi çalışma alanınız oluşturulur."
+              >
+                <input className="input" type="text" value={workspaceName} onChange={(e) => setWorkspaceName(e.target.value)} placeholder="Örn. Acme QA" />
               </Field>
-              {!invite.trim() && (
-                <Field label="Ekip adı (isteğe bağlı)" hint="Yeni bir çalışma alanı oluşturulur, siz yöneticisi olursunuz.">
-                  <input className="input" type="text" value={workspaceName} onChange={(e) => setWorkspaceName(e.target.value)} placeholder="Örn. Acme QA" />
-                </Field>
-              )}
             </>
           )}
           {error && <p className="error">{error}</p>}
-          <div style={{ marginTop: 18 }}>
+          {notice && <p className="hint" style={{ color: 'var(--success)', marginTop: 8 }}>{notice}</p>}
+          <div className="row" style={{ marginTop: 18 }}>
             <Button type="submit" disabled={busy}>
-              {mode === 'login' ? 'Giriş yap' : 'Hesap oluştur'}
+              {mode === 'login' && 'Giriş yap'}
+              {mode === 'register' && 'Hesap oluştur'}
+              {mode === 'forgot' && (resetStage === 'email' ? 'Kod Gönder' : 'Şifreyi Güncelle')}
             </Button>
+            {mode === 'login' && (
+              <Button kind="ghost" onClick={() => { setMode('forgot'); setResetStage('email'); setError(''); setNotice(''); }}>
+                Şifremi unuttum
+              </Button>
+            )}
+            {mode === 'forgot' && (
+              <Button kind="ghost" onClick={() => { setMode('login'); setResetStage('email'); setError(''); setNotice(''); }}>
+                Girişe dön
+              </Button>
+            )}
           </div>
         </form>
       </div>

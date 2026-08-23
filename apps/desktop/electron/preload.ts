@@ -9,6 +9,8 @@ contextBridge.exposeInMainWorld('testflow', {
     ipcRenderer.on('recorder:finished', listener);
     return () => ipcRenderer.removeListener('recorder:finished', listener);
   },
+  getConfig: () => ipcRenderer.invoke('config:get'),
+  setConfig: (patch: unknown) => ipcRenderer.invoke('config:set', patch),
   pickFile: () => ipcRenderer.invoke('files:pick'),
   readFile: (filePath: string) => ipcRenderer.invoke('files:read', filePath),
   runLocal: (args: unknown) => ipcRenderer.invoke('run:local', args),

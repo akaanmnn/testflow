@@ -8,3 +8,4 @@ export { StepEntity } from './step.entity';
 export { TestDataSetEntity } from './test-data-set.entity';
 export { RunEntity } from './run.entity';
 export { RunStepResultEntity } from './run-step-result.entity';
+export { PasswordResetEntity } from './password-reset.entity';
