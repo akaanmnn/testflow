@@ -3,8 +3,9 @@
 ## Kurulum
 1. `TestFlow-Kurulum-x.y.z.exe` dosyasını indirin ve çalıştırın.
 2. Kurulum dizinini onaylayın; kurulum bitince TestFlow açılır ve **giriş
-   ekranı** karşılar. Hesabınız yoksa "Hesap oluştur"u, ekibinizden davet
-   aldıysanız davet bağlantısını kayıt formuna yapıştırmayı kullanın.
+   ekranı** karşılar. Hesabınız yoksa "Hesap oluştur"u kullanın; ekibinizden davet
+   aldıysanız davetin geldiği e-posta adresiyle kayıt olun — ekibinize
+   otomatik katılırsınız.
 3. İlk senaryo kaydınızda uygulama, kayıt tarayıcısını (Chromium) bir defaya
    mahsus indirir (~150MB). İnternet bağlantısı gerektirir; kurulum paketine
    gömülmesi yol haritasındadır (bkz. docs/teknik-borc.md).

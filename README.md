@@ -96,6 +96,12 @@ Diğer komutlar: `pnpm typecheck` · `pnpm lint` · `pnpm format`
 | 7 | Uçtan uca entegrasyon | ✅ Tamamlandı |
 | 8 | Paketleme (Windows .exe) | ✅ Tamamlandı |
 
+## Üretim kurulumu (şirket içi)
+
+Sunucu kurulumu, SMTP, TLS, analist dağıtımı ve otomatik güncelleme için
+adım adım rehber: **[docs/it-kurulum.md](docs/it-kurulum.md)**. Analist
+yönergesi (SmartScreen vb.): [docs/kurulum-rehberi.md](docs/kurulum-rehberi.md).
+
 ## Başka makinede geliştirmeye devam etme
 
 ```bash
