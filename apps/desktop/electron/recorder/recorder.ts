@@ -11,7 +11,7 @@ import { chromium, type Browser, type Frame } from 'playwright';
 import type { PageEvent, RecordingDraft } from './events';
 import { RecorderSession } from './session';
 
-const INJECT_PATH = path.join(__dirname, '..', 'recorder-inject.js');
+const INJECT_PATH = path.join(__dirname, 'recorder-inject.js');
 
 export interface StartRecordingOptions {
   name: string;

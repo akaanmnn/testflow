@@ -5,7 +5,7 @@
   "main": "dist-electron/main.js",
   "scripts": {
     "build:renderer": "vite build",
-    "build:main": "tsc -p tsconfig.electron.json && npm run build:inject",
+    "build:main": "node -e \"require('fs').rmSync('dist-electron',{recursive:true,force:true})\" && esbuild electron/main.ts --bundle --platform=node --format=cjs --external:electron --external:playwright --external:electron-updater --outfile=dist-electron/main.js && esbuild electron/preload.ts --bundle --platform=node --format=cjs --external:electron --outfile=dist-electron/preload.js && npm run build:inject && node scripts/copy-runner-inject.mjs",
     "build": "npm run build:renderer && npm run build:main",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.electron.json --noEmit",
     "dev": "concurrently -k \"vite\" \"wait-on tcp:5173 && npm run build:main && cross-env VITE_DEV_SERVER_URL=http://localhost:5173 electron .\"",
@@ -15,12 +15,7 @@
     "dist:win": "pnpm build && node scripts/fetch-browsers.mjs && electron-builder --win --x64"
   },
   "dependencies": {
-    "@testflow/locator-engine": "workspace:*",
-    "@testflow/shared-types": "workspace:*",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
     "playwright": "^1.48.2",
-    "@testflow/runner": "workspace:*",
     "electron-updater": "^6.3.9"
   },
   "devDependencies": {
@@ -35,7 +30,12 @@
     "wait-on": "^8.0.1",
     "esbuild": "^0.24.0",
     "vitest": "^2.1.4",
-    "electron-builder": "^25.1.8"
+    "electron-builder": "^25.1.8",
+    "@testflow/locator-engine": "workspace:*",
+    "@testflow/shared-types": "workspace:*",
+    "@testflow/runner": "workspace:*",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
   },
   "build": {
     "appId": "com.testflow.desktop",
@@ -75,6 +75,10 @@
         "from": "browsers",
         "to": "browsers"
       }
+    ],
+    "asarUnpack": [
+      "**/node_modules/playwright/**",
+      "**/node_modules/playwright-core/**"
     ]
   }
 }
