@@ -1,13 +1,9 @@
 /** Electron ana süreç — dashboard penceresi + recorder ve dosya seçici IPC. */
+import './env-setup'; // İLK import kalmalı: PLAYWRIGHT_BROWSERS_PATH, playwright yüklenmeden önce ayarlanır
 import { app, BrowserWindow, dialog, ipcMain } from 'electron';
 import { autoUpdater } from 'electron-updater';
 import { readConfig, writeConfig } from './app-config';
 
-// Paketli sürümde Chromium kurulum paketine gömülüdür (resources/browsers).
-// Analist makinesinde ayrıca tarayıcı indirme/kurma GEREKMEZ.
-if (app.isPackaged) {
-  process.env.PLAYWRIGHT_BROWSERS_PATH = path.join(process.resourcesPath, 'browsers');
-}
 import * as path from 'path';
 import * as fs from 'fs';
 import { runLocal } from './local-run';
